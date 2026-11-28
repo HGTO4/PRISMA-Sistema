@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
+import { useInvalidar } from "@/hooks/use-invalidar";
 import { productoService } from "@/services/productos-service";
 import type { EstadoFiltro } from "@/types/comun";
 import type { ProductoGuardar } from "@/types/producto";
@@ -18,13 +19,8 @@ export function useProducto(id: number) {
   });
 }
 
-function useInvalidarProductos() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["productos"] });
-}
-
 export function useCrearProducto() {
-  const invalidar = useInvalidarProductos();
+  const invalidar = useInvalidar("productos");
 
   return useMutation({
     mutationFn: (datos: ProductoGuardar) => productoService.crear(datos),
@@ -33,7 +29,7 @@ export function useCrearProducto() {
 }
 
 export function useActualizarProducto(id: number) {
-  const invalidar = useInvalidarProductos();
+  const invalidar = useInvalidar("productos");
 
   return useMutation({
     mutationFn: (datos: ProductoGuardar) =>
@@ -43,7 +39,7 @@ export function useActualizarProducto(id: number) {
 }
 
 export function useCambiarEstadoProducto() {
-  const invalidar = useInvalidarProductos();
+  const invalidar = useInvalidar("productos");
 
   return useMutation({
     mutationFn: ({ id, activo }: { id: number; activo: boolean }) =>

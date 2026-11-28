@@ -9,6 +9,7 @@ interface PantallaProps {
   subtitulo?: string;
   onBack?: () => void;
   children: ReactNode;
+  pie?: ReactNode;
 }
 
 export function Pantalla({
@@ -16,6 +17,7 @@ export function Pantalla({
   subtitulo,
   onBack,
   children,
+  pie,
 }: PantallaProps) {
   return (
     <ThemedView style={styles.container}>
@@ -28,6 +30,8 @@ export function Pantalla({
       >
         <View style={styles.content}>{children}</View>
       </ScrollView>
+
+      {pie}
     </ThemedView>
   );
 }

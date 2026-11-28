@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
+import { useInvalidar } from "@/hooks/use-invalidar";
 import { clienteService } from "@/services/clientes-service";
 import type { ClienteGuardar } from "@/types/cliente";
 import type { EstadoFiltro } from "@/types/comun";
@@ -18,13 +19,8 @@ export function useCliente(id: number) {
   });
 }
 
-function useInvalidarClientes() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["clientes"] });
-}
-
 export function useCrearCliente() {
-  const invalidar = useInvalidarClientes();
+  const invalidar = useInvalidar("clientes");
 
   return useMutation({
     mutationFn: (datos: ClienteGuardar) => clienteService.crear(datos),
@@ -33,7 +29,7 @@ export function useCrearCliente() {
 }
 
 export function useActualizarCliente(id: number) {
-  const invalidar = useInvalidarClientes();
+  const invalidar = useInvalidar("clientes");
 
   return useMutation({
     mutationFn: (datos: ClienteGuardar) => clienteService.actualizar(id, datos),
@@ -42,7 +38,7 @@ export function useActualizarCliente(id: number) {
 }
 
 export function useCambiarEstadoCliente() {
-  const invalidar = useInvalidarClientes();
+  const invalidar = useInvalidar("clientes");
 
   return useMutation({
     mutationFn: ({ id, activo }: { id: number; activo: boolean }) =>

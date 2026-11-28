@@ -1,21 +1,26 @@
 import { Boton } from "@/components/boton";
+import { CampoBusqueda } from "@/components/campo-busqueda";
 import { EstadoDeCarga } from "@/components/estado-de-carga";
 import { Pantalla } from "@/components/pantalla";
 import { ProductoCard } from "@/components/producto-card";
+import { SelectorOpciones } from "@/components/selector-opciones";
+import { FILTROS_ESTADO } from "@/constants/filtros";
 import { Spacing } from "@/constants/theme";
 import { useProductos } from "@/hooks/use-productos";
 import { useTheme } from "@/hooks/use-theme";
+import type { EstadoFiltro } from "@/types/comun";
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 export function ProductosScreen() {
   const theme = useTheme();
   const [buscar, setBuscar] = useState("");
-  const { data, isPending, error, refetch } = useProductos("activos", buscar);
+  const [estado, setEstado] = useState<EstadoFiltro>("activos");
+  const { data, isPending, error, refetch } = useProductos(estado, buscar);
 
   return (
-    <Pantalla titulo="Productos" subtitulo="Tu catálogo activo">
+    <Pantalla titulo="Productos" subtitulo="Tu catálogo">
       <View style={styles.acciones}>
         <Boton
           titulo="+ Nuevo producto"
@@ -23,20 +28,16 @@ export function ProductosScreen() {
         />
       </View>
 
-      <TextInput
-        style={[
-          styles.input,
-          {
-            backgroundColor: theme.backgroundElement,
-            borderColor: theme.border,
-            color: theme.text,
-          },
-        ]}
+      <SelectorOpciones
+        opciones={FILTROS_ESTADO}
+        seleccionada={estado}
+        onElegir={setEstado}
+      />
+
+      <CampoBusqueda
         placeholder="Buscar por código o descripción"
-        placeholderTextColor={theme.textSecondary}
-        value={buscar}
+        valor={buscar}
         onChangeText={setBuscar}
-        autoCapitalize="none"
       />
 
       <EstadoDeCarga
@@ -71,14 +72,6 @@ const styles = StyleSheet.create({
   acciones: {
     alignItems: "flex-end",
     marginBottom: Spacing.three,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 15,
-    marginBottom: Spacing.four,
   },
   vacio: {
     textAlign: "center",

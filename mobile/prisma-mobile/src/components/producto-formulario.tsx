@@ -1,7 +1,7 @@
 import {
   CamposDeFormulario,
   type CampoConfig,
-} from "@/components/campo-de-formulario";
+} from "@/components/campos-de-formulario";
 import { PieDeFormulario } from "@/components/pie-de-formulario";
 import { useFormulario } from "@/hooks/use-formulario";
 import type { ProductoForm, ProductoGuardar } from "@/types/producto";
@@ -18,7 +18,7 @@ const CAMPOS: CampoConfig<ProductoForm>[] = [
     etiqueta: "Descripción *",
     autoCapitalize: "sentences",
   },
-  { campo: "precio", etiqueta: "Precio *" },
+  { campo: "precio", etiqueta: "Precio *", teclado: "decimal-pad" },
   {
     campo: "iva",
     etiqueta: "IVA (%) *",

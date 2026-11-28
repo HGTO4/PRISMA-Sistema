@@ -1,41 +1,43 @@
 import { Boton } from "@/components/boton";
+import { CampoBusqueda } from "@/components/campo-busqueda";
 import { ClienteCard } from "@/components/cliente-card";
 import { EstadoDeCarga } from "@/components/estado-de-carga";
 import { Pantalla } from "@/components/pantalla";
+import { SelectorOpciones } from "@/components/selector-opciones";
+import { FILTROS_ESTADO } from "@/constants/filtros";
 import { Spacing } from "@/constants/theme";
 import { useClientes } from "@/hooks/use-clientes";
 import { useTheme } from "@/hooks/use-theme";
+import type { EstadoFiltro } from "@/types/comun";
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 export function ClientesScreen() {
   const theme = useTheme();
   const [buscar, setBuscar] = useState("");
-  const { data, isPending, error, refetch } = useClientes("activos", buscar);
+  const [estado, setEstado] = useState<EstadoFiltro>("activos");
+  const { data, isPending, error, refetch } = useClientes(estado, buscar);
 
   return (
-    <Pantalla titulo="Clientes" subtitulo="Tus clientes activos">
+    <Pantalla titulo="Clientes" subtitulo="Gestioná tus clientes">
       <View style={styles.acciones}>
         <Boton
           titulo="+ Nuevo cliente"
           onPress={() => router.push("/clientes/nuevo")}
         />
       </View>
-      <TextInput
-        style={[
-          styles.input,
-          {
-            backgroundColor: theme.backgroundElement,
-            borderColor: theme.border,
-            color: theme.text,
-          },
-        ]}
+
+      <SelectorOpciones
+        opciones={FILTROS_ESTADO}
+        seleccionada={estado}
+        onElegir={setEstado}
+      />
+
+      <CampoBusqueda
         placeholder="Buscar por nombre, CUIT, DNI o email"
-        placeholderTextColor={theme.textSecondary}
-        value={buscar}
+        valor={buscar}
         onChangeText={setBuscar}
-        autoCapitalize="none"
       />
 
       <EstadoDeCarga
@@ -67,14 +69,6 @@ export function ClientesScreen() {
 }
 
 const styles = StyleSheet.create({
-  input: {
-    borderWidth: 1,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 15,
-    marginBottom: Spacing.four,
-  },
   vacio: { textAlign: "center", marginTop: Spacing.four },
   acciones: {
     alignItems: "flex-end",
