@@ -13,9 +13,9 @@ Sistema para administrar clientes, productos y facturas, separado en dos partes 
 | API de Productos     | Hecha (mismas operaciones, código de producto único)                      |
 | API de Facturas      | Hecha (cálculo en el servidor, transacción, anulación)                    |
 | App móvil: base      | Hecha (navegación, tema claro/oscuro, capa de datos)                      |
-| App móvil: Clientes  | Hecha (listado con búsqueda, detalle, alta, edición, baja y reactivación) |
-| App móvil: Productos | Hecha (listado con búsqueda, detalle, alta, edición, baja y reactivación) |
-| App móvil: Facturas  | Pendiente                                                                 |
+| App móvil: Clientes  | Hecha (listado con búsqueda y filtro por estado, detalle, alta, edición, baja y reactivación) |
+| App móvil: Productos | Hecha (listado con búsqueda y filtro por estado, detalle, alta, edición, baja y reactivación) |
+| App móvil: Facturas  | Hecha (armado en 3 pasos con borrador, detalle, anulación y filtro)       |
 
 ## Tecnologías
 
@@ -31,7 +31,7 @@ Sistema para administrar clientes, productos y facturas, separado en dos partes 
 - React Native + Expo (SDK 57) + TypeScript
 - Expo Router (rutas por archivos)
 - TanStack Query (pedidos a la API y caché)
-- Zustand (estado local, previsto para el borrador de factura)
+- Zustand (estado local: borrador de la factura)
 
 ## Estructura del repositorio
 
@@ -59,7 +59,8 @@ PRISMA-Sistema/
 │        ├─ services/       <- comunicación con la API
 │        ├─ types/          <- tipos TypeScript que reflejan los DTOs
 │        ├─ utils/          <- funciones puras (validación, formato de moneda, navegación)
-│        ├─ constants/      <- colores (claro y oscuro) y espaciados
+│        ├─ store/          <- estado local (borrador de la factura, con Zustand)
+│        ├─ constants/      <- colores (claro y oscuro), espaciados, filtros y métodos de pago
 ```
 
 ## Requisitos
@@ -101,7 +102,7 @@ Al iniciar por primera vez, la API carga datos de prueba (10 clientes y 12 produ
 
 Con la API corriendo:
 
-1. Instalar las dependencias,desde la carpeta raíz del repositorio (`PRISMA-Sistema`):
+1. Instalar las dependencias, desde la carpeta raíz del repositorio (`PRISMA-Sistema`):
 
 ```
 cd mobile\prisma-mobile
@@ -162,10 +163,10 @@ Para probar en el celular con Expo Go, `EXPO_PUBLIC_API_URL` tiene que apuntar a
 - **Datos en la app:** `services/` sabe qué pedir a la API, `hooks/` los entrega a las pantallas con TanStack Query y las pantallas solo los dibujan.
 - **Tema:** los colores de la marca salen del diseño original del proyecto (barra azul marino, azul principal) y existe una paleta para modo oscuro.
 - **Piezas reutilizables:** los formularios comparten un hook (`useFormulario`) y componentes (`CamposDeFormulario`, `PieDeFormulario`), y todas las pantallas usan un mismo esqueleto (`Pantalla`). Agregar un recurso nuevo (como Productos) es copiar el molde de uno existente, sin repetir lógica.
+- **Borrador de la factura:** se arma en el teléfono con un store de Zustand (cliente, productos y cantidades) y se envía en un solo pedido al confirmar. Los totales que muestra la app durante el armado son una estimación: los importes reales los calcula el servidor.
 
 ## Próximos pasos
 
-1. Selector de clientes activos, inactivos y todos en la lista.
-2. Armado de facturas en la app (borrador con Zustand y envío en un solo pedido).
-3. Resumen del negocio (panel de control) en la pantalla de inicio.
-4. Tests con Jest y React Native Testing Library.
+1. Resumen del negocio (panel de control) en la pantalla de inicio.
+2. Mejora visual de las pantallas.
+3. Tests con Jest y React Native Testing Library.
