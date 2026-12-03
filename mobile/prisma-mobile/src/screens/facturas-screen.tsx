@@ -7,23 +7,28 @@ import { SelectorOpciones } from "@/components/selector-opciones";
 import { FILTROS_FACTURA } from "@/constants/filtros";
 import { Spacing } from "@/constants/theme";
 import { useFacturas } from "@/hooks/use-facturas";
+import { useNuevaFactura } from "@/hooks/use-nueva-factura";
 import { useTheme } from "@/hooks/use-theme";
-import { useFacturaBorrador } from "@/store/factura-borrador-store";
 import type { EstadoFactura } from "@/types/comun";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+function leerEstado(valor: string | undefined): EstadoFactura {
+  return (
+    FILTROS_FACTURA.find((filtro) => filtro.valor === valor)?.valor ?? "activas"
+  );
+}
+
 export function FacturasScreen() {
   const theme = useTheme();
-  const limpiarBorrador = useFacturaBorrador((estado) => estado.limpiar);
   const [buscar, setBuscar] = useState("");
-  const [estado, setEstado] = useState<EstadoFactura>("activas");
+  const { estado: estadoDeLaDireccion } = useLocalSearchParams<{
+    estado?: string;
+  }>();
+  const estado = leerEstado(estadoDeLaDireccion);
   const { data, isPending, error, refetch } = useFacturas(estado, buscar);
-  const nuevaFactura = () => {
-    limpiarBorrador();
-    router.push("/facturas/nueva/cliente");
-  };
+  const nuevaFactura = useNuevaFactura();
 
   return (
     <Pantalla titulo="Facturas" subtitulo="Facturas emitidas">
@@ -34,7 +39,7 @@ export function FacturasScreen() {
       <SelectorOpciones
         opciones={FILTROS_FACTURA}
         seleccionada={estado}
-        onElegir={setEstado}
+        onElegir={(nuevo) => router.setParams({ estado: nuevo })}
       />
 
       <CampoBusqueda
