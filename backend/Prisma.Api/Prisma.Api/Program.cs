@@ -26,6 +26,7 @@ builder.Services.AddCors(option =>
     option.AddPolicy("Desarrollo", policy =>
     policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 });
+builder.Services.AddScoped<DashboardService>();
 
 
 var app = builder.Build();
