@@ -7,15 +7,17 @@ Sistema para administrar clientes, productos y facturas, separado en dos partes 
 
 ## Estado del proyecto
 
-| Parte                | Estado                                                                    |
-| -------------------- | ------------------------------------------------------------------------- |
-| API de Clientes      | Hecha (listar con filtros, detalle, crear, editar, baja lógica, activar)  |
-| API de Productos     | Hecha (mismas operaciones, código de producto único)                      |
-| API de Facturas      | Hecha (cálculo en el servidor, transacción, anulación)                    |
-| App móvil: base      | Hecha (navegación, tema claro/oscuro, capa de datos)                      |
+| Parte                | Estado                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| API de Clientes      | Hecha (listar con filtros, detalle, crear, editar, baja lógica, activar)                      |
+| API de Productos     | Hecha (mismas operaciones, código de producto único)                                          |
+| API de Facturas      | Hecha (cálculo en el servidor, transacción, anulación)                                        |
+| API de Dashboard     | Hecha (contadores, total facturado y últimas facturas)                                        |
+| App móvil: base      | Hecha (navegación, tema claro/oscuro, capa de datos)                                          |
 | App móvil: Clientes  | Hecha (listado con búsqueda y filtro por estado, detalle, alta, edición, baja y reactivación) |
 | App móvil: Productos | Hecha (listado con búsqueda y filtro por estado, detalle, alta, edición, baja y reactivación) |
-| App móvil: Facturas  | Hecha (armado en 3 pasos con borrador, detalle, anulación y filtro)       |
+| App móvil: Facturas  | Hecha (armado en 3 pasos con borrador, detalle, anulación y filtro)                           |
+| App móvil: Inicio    | Hecha (panel de control con resumen y últimas facturas)                                       |
 
 ## Tecnologías
 
@@ -127,24 +129,25 @@ Para probar en el celular con Expo Go, `EXPO_PUBLIC_API_URL` tiene que apuntar a
 
 ## Endpoints disponibles
 
-| Método | Ruta                             | Descripción                                           |
-| ------ | -------------------------------- | ----------------------------------------------------- |
-| GET    | `/api/clientes?estado=&buscar=`  | Lista clientes (`estado`: activos, inactivos o todos) |
-| GET    | `/api/clientes/{id}`             | Detalle de un cliente                                 |
-| POST   | `/api/clientes`                  | Crea un cliente                                       |
-| PUT    | `/api/clientes/{id}`             | Edita un cliente                                      |
-| DELETE | `/api/clientes/{id}`             | Baja lógica (no borra la fila)                        |
-| POST   | `/api/clientes/{id}/activar`     | Reactiva un cliente                                   |
-| GET    | `/api/productos?estado=&buscar=` | Lista productos (busca por código o descripción)      |
-| GET    | `/api/productos/{id}`            | Detalle de un producto                                |
-| POST   | `/api/productos`                 | Crea un producto (el código debe ser único)           |
-| PUT    | `/api/productos/{id}`            | Edita un producto                                     |
-| DELETE | `/api/productos/{id}`            | Baja lógica                                           |
-| POST   | `/api/productos/{id}/activar`    | Reactiva un producto                                  |
-| GET    | `/api/facturas?estado=&buscar=`  | Lista facturas (`estado`: activas, anuladas o todas)  |
-| GET    | `/api/facturas/{id}`             | Detalle de una factura con sus ítems                  |
-| POST   | `/api/facturas`                  | Emite una factura                                     |
-| POST   | `/api/facturas/{id}/anular`      | Anula una factura                                     |
+| Método | Ruta                             | Descripción                                                         |
+| ------ | -------------------------------- | ------------------------------------------------------------------- |
+| GET    | `/api/clientes?estado=&buscar=`  | Lista clientes (`estado`: activos, inactivos o todos)               |
+| GET    | `/api/clientes/{id}`             | Detalle de un cliente                                               |
+| POST   | `/api/clientes`                  | Crea un cliente                                                     |
+| PUT    | `/api/clientes/{id}`             | Edita un cliente                                                    |
+| DELETE | `/api/clientes/{id}`             | Baja lógica (no borra la fila)                                      |
+| POST   | `/api/clientes/{id}/activar`     | Reactiva un cliente                                                 |
+| GET    | `/api/productos?estado=&buscar=` | Lista productos (busca por código o descripción)                    |
+| GET    | `/api/productos/{id}`            | Detalle de un producto                                              |
+| POST   | `/api/productos`                 | Crea un producto (el código debe ser único)                         |
+| PUT    | `/api/productos/{id}`            | Edita un producto                                                   |
+| DELETE | `/api/productos/{id}`            | Baja lógica                                                         |
+| POST   | `/api/productos/{id}/activar`    | Reactiva un producto                                                |
+| GET    | `/api/facturas?estado=&buscar=`  | Lista facturas (`estado`: activas, anuladas o todas)                |
+| GET    | `/api/facturas/{id}`             | Detalle de una factura con sus ítems                                |
+| POST   | `/api/facturas`                  | Emite una factura                                                   |
+| POST   | `/api/facturas/{id}/anular`      | Anula una factura                                                   |
+| GET    | `/api/dashboard`                 | Resumen del negocio: contadores, total facturado y últimas facturas |
 
 ## Facturación
 
@@ -153,6 +156,13 @@ Para probar en el celular con Expo Go, `EXPO_PUBLIC_API_URL` tiene que apuntar a
 - Cada ítem de la factura guarda una copia de la descripción, el precio y el IVA del momento, por lo que la factura no cambia si después se modifica el producto.
 - La factura y el cálculo de su número (`Id` con 8 dígitos) se guardan en una transacción: se guardan los dos pasos o ninguno.
 - Errores de negocio: el pedido mal armado (cliente inexistente o dado de baja, producto dado de baja, método de pago inválido) responde `400`; los conflictos (código de producto repetido, factura ya anulada) responden `409`.
+- Una factura anulada no se puede reactivar.
+
+## Panel de control
+
+- Los números (clientes y productos activos, facturas activas y anuladas, total facturado) los calcula el servidor con consultas de conteo y suma: la app no descarga listas completas para contarlas.
+- El total facturado suma solo las facturas activas, y las últimas facturas son las 5 más recientes entre ellas.
+- Los datos se actualizan solos: cada alta, edición, baja o factura marca como desactualizado el panel, que se vuelve a pedir la próxima vez que se muestra.
 
 ## Decisiones de diseño
 
@@ -164,9 +174,10 @@ Para probar en el celular con Expo Go, `EXPO_PUBLIC_API_URL` tiene que apuntar a
 - **Tema:** los colores de la marca salen del diseño original del proyecto (barra azul marino, azul principal) y existe una paleta para modo oscuro.
 - **Piezas reutilizables:** los formularios comparten un hook (`useFormulario`) y componentes (`CamposDeFormulario`, `PieDeFormulario`), y todas las pantallas usan un mismo esqueleto (`Pantalla`). Agregar un recurso nuevo (como Productos) es copiar el molde de uno existente, sin repetir lógica.
 - **Borrador de la factura:** se arma en el teléfono con un store de Zustand (cliente, productos y cantidades) y se envía en un solo pedido al confirmar. Los totales que muestra la app durante el armado son una estimación: los importes reales los calcula el servidor.
+- **Datos derivados:** `useInvalidar` marca como desactualizado el panel de control cada vez que se escribe un cliente, un producto o una factura.
+- **El filtro vive en la dirección:** la lista de facturas lee `?estado=` de la ruta, por lo que el panel puede abrirla ya filtrada (por ejemplo, solo las anuladas).
 
 ## Próximos pasos
 
-1. Resumen del negocio (panel de control) en la pantalla de inicio.
-2. Mejora visual de las pantallas.
-3. Tests con Jest y React Native Testing Library.
+1. Mejora visual de las pantallas.
+2. Tests con Jest y React Native Testing Library.
