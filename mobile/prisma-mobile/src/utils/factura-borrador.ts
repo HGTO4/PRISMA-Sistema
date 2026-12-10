@@ -1,8 +1,8 @@
 import type {
-    BorradorFactura,
-    FacturaCrear,
-    ItemBorrador,
-    TotalesFactura,
+  BorradorFactura,
+  FacturaCrear,
+  ItemBorrador,
+  TotalesFactura,
 } from "@/types/factura";
 
 const redondear = (valor: number) =>
